@@ -67,6 +67,7 @@ def test_monorobot_build_packages_it(tmp_path: Path) -> None:
     assert manifest["whats_new"] == "First version."
     assert [slot["name"] for slot in manifest["api_keys"]] == ["model"]
     assert manifest["api_keys"][0]["providers"] == ["openrouter"]
+    assert manifest["api_keys"][0]["required"] is False, "Robot App Store would ask for a key to rehearse"
     assert manifest["license"] == "Apache-2.0"
     for member in ("main.py", "robot.yaml", "pyproject.toml", "README.md", "LICENSE", "NOTICE"):
         assert any(n == member or n.endswith("/" + member) for n in names), member

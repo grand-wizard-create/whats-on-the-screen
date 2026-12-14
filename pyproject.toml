@@ -17,7 +17,8 @@ whats_new = "First version."
 [[tool.monorobot.api_keys]]
 name = "model"
 providers = ["openrouter"]
-description = "Reads the wrist camera's picture and answers your yes/no question."
+required = false
+description = "Reads the wrist camera's picture and answers your question. Needed for real questions; rehearse makes no model call."
 
 [build-system]
 requires = ["hatchling"]

@@ -25,11 +25,18 @@ no web search. Preview: tested only with a stand-in model and the simulated arm,
 One picture per question, and no follow-ups: each question is answered on its own. It never uses the
 gripper and never touches anything.
 
-## What it runs on, and what was tested
+## What it runs on
 
 - **The SO-101 follower arm, with a camera on its wrist** looking where the gripper points. Pick that
-  camera for the arm in My robots.
-- **Tested so far: only on this Mac, with no arm and no camera.** The tests run the app on a simulated
+  camera for the arm in My robots. **Not yet run on a real arm.**
+- **The simulated SO-101 follower: rehearsal only.** The simulated arm has no camera, so on it the app
+  only rehearses (see below). It is not listed as a robot this app runs on.
+
+## What was tested
+
+All on a Mac, on 2026-12-14, with no camera, no microphone, no real robot and no real model:
+
+- The tests run the app on a simulated
   SO-101 (the engine's `sim_so101_follower`) and on a recording stand-in arm, with drawn pictures and
   the SDK's stand-in OpenRouter on this computer, so no real model was called. They cover every pose
   and path through the SDK's planner, the speed and step limits of every target, reading the model's
@@ -39,8 +46,8 @@ gripper and never touches anything.
 - The view pose was worked out on the engine's model of the SO-101 (its URDF), not measured on a real
   arm. Where the wrist camera actually points depends on your mount: check the first picture in
   `runs/` and change `view_pose_deg` if the screen is not in it (see Settings).
-- The simulated arm has no camera, so on it the app only rehearses (see below). It is not listed as a
-  robot this app runs on.
+- The test machine has no OpenCV, so only the PNG picture path ran (`frame.png`). The JPEG path a real
+  install with the camera extra takes (`frame.jpg`) has not run yet.
 
 ## What you need
 
@@ -51,13 +58,13 @@ gripper and never touches anything.
 
 ## What it costs
 
-Our estimate from OpenRouter's list prices of November 2026, not measured: one question (one picture,
-a short answer from Claude Sonnet) costs about $0.003. Before it sends, the app reserves the worst case,
-about $0.013 (the first model and the fallback, both at their longest), and refuses a question whose
+Our estimate from the prices in the SDK's price table, not measured: one question (one picture, a
+short answer from Claude Sonnet) costs about $0.003. Before it sends, the app reserves the worst case,
+about $0.007 (the first model and the fallback, both at their longest), and refuses a question whose
 worst case is over its budget:
 
 - at most $0.10 a question (`question_budget_usd`);
-- at most $1.00 a run (`run_budget_usd`), so a run gets at least 75 questions;
+- at most $1.00 a run (`run_budget_usd`), so a run gets at least 130 questions;
 - the key's own credit limit on OpenRouter caps everything across runs.
 
 The run log shows each answer's cost and, at the end, the run's total.
@@ -71,8 +78,9 @@ The run log shows each answer's cost and, at the end, the run's total.
 4. Watch for the nod or the shake, and read the sentence in the run log.
 
 Type `stop` to drop the question being answered (and end a gesture early: the arm glides back to the
-view pose). Press Space or Esc, or click Stop, to end the run: the model call is cut and the arm folds
-back to rest by itself.
+view pose). To end the run, press Space or Esc in Robot App Store: the arm stops where it is (the model
+call is cut). In a terminal, press Ctrl+C: the arm folds back to rest; press it again to stop the arm
+where it is.
 
 ## Use it from a terminal
 
@@ -83,7 +91,9 @@ export OPENROUTER_API_KEY=<your key>
 monorobot start whats-on-the-screen
 ```
 
-Replace `<port>` with your arm's USB port. Ask a question by saving it in `request.txt` in the app's
+Replace `<port>` with your arm's USB port. robot.yaml opens camera 0 for the wrist; if your wrist camera
+is another one, give its number in a binding file (`devices: wrist: kwargs: {device_index: 1}`) with
+`monorobot start whats-on-the-screen --binding <file>`. Ask a question by saving it in `request.txt` in the app's
 data folder (`data/` beside the app when you run it from its folder): each save is one question. Press
 Ctrl+C to stop: the arm folds back to rest. Press Ctrl+C a second time to stop the arm where it is.
 
@@ -151,6 +161,8 @@ real questions. On the simulated arm the app always rehearses.
 ## Credits
 
 Based on the Image Q&A example in Hebbian Robotics RUA (https://github.com/Hebbian-Robotics/rua, examples/applications/image-qa, commit bda5b94), MIT License, Copyright (c) 2026 Hebbian Robotics. The view-pose-plus-nod/shake design comes from that example; poses, code and prompt wording here are our own. Not affiliated with or endorsed by Hebbian Robotics.
+
+The nod and shake amplitudes (0.3 and 0.35 rad, three times) are RUA's, from examples/applications/image-qa (image_qa.py).
 
 The MIT License text is in `licenses/hebbian-rua-MIT.txt` and, in the built package, in `NOTICE`.
 

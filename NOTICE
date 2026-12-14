@@ -6,6 +6,8 @@ Portions adapted from Hebbian Robotics RUA (MIT), Copyright (c) 2026 Hebbian Rob
 The view-pose-plus-nod/shake design comes from the Image Q&A example in RUA
 (https://github.com/Hebbian-Robotics/rua, examples/applications/image-qa, commit bda5b94).
 The poses, code and prompt wording in this app are our own. Not affiliated with or endorsed by Hebbian Robotics.
+The nod and shake amplitudes (0.3 and 0.35 rad, three times) are RUA's, from examples/applications/image-qa
+(image_qa.py, NOD_RADIANS and SHAKE_RADIANS).
 
 The MIT License text of RUA, as in licenses/hebbian-rua-MIT.txt (reproduced here so the built package,
 which carries this file, carries it too):

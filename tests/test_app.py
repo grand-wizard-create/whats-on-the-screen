@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 import time
 from collections import deque
 from pathlib import Path
@@ -202,7 +203,14 @@ def test_the_worst_case_fits_the_question_budget(main: ModuleType, data_dir: Pat
     rig = rig_for(main, data_dir, standin)
     rig.setup()
     worst = rig.app.worst_cost(main.user_prompt("x" * main.MAX_QUESTION_CHARS))
-    assert 0.005 < worst < 0.02 <= 0.10
+    assert worst == pytest.approx(0.0073, abs=0.001)
+    assert worst < 0.02 <= 0.10
+    # The README's figures follow the code: "about $0.007" worst case, and "at least N questions" a run.
+    readme = (Path(main.__file__).parent / "README.md").read_text()
+    said = re.search(r"worst case,\s+about \$(\d+\.\d+)", readme)
+    assert said is not None and float(said.group(1)) == pytest.approx(worst, rel=0.2)
+    runs = re.search(r"at least (\d+) questions", readme)
+    assert runs is not None and int(runs.group(1)) <= 1.00 / worst < 1.2 * int(runs.group(1))
     rig.app.on_shutdown()
 
 
@@ -289,6 +297,26 @@ def test_a_refused_command_stops_everything(main: ModuleType, data_dir: Path, st
     for _ in range(5):
         rig.tick()
     assert rig.app.halted and rig.app.motion is None
+    assert rig.app._finished, "a refused move left the run alive but doing nothing"
+    rig.app.on_shutdown()
+
+
+def test_an_unreadable_picture_inside_the_call_fails_the_question(main: ModuleType, data_dir: Path,
+                                                                  standin: StandIn,
+                                                                  caplog: pytest.LogCaptureFixture) -> None:
+    rig = rig_for(main, data_dir, standin)
+    rig.run(lambda r: r.idle())
+    moved = len(rig.arm.targets)
+    real = rig.app.models.background
+
+    def broken(*args: Any, **kwargs: Any) -> Any:
+        kwargs["images"] = [b"not a picture"]            # the SDK reads the picture on its worker
+        return real(*args, **kwargs)
+
+    rig.app.models.background = broken
+    assert rig.ask("Is it a dog?") == "failed"
+    assert len(rig.arm.targets) == moved and chats(standin) == []
+    assert any(r.getMessage().startswith("No answer:") for r in caplog.records)
     rig.app.on_shutdown()
 
 
@@ -315,6 +343,13 @@ def test_a_rejected_key_ends_the_start(main: ModuleType, data_dir: Path, monkeyp
         with pytest.raises(RuntimeError, match="refused the key"):
             rig.setup()
         assert rig.arm.targets == []
+
+
+def test_no_key_ends_the_start_and_says_rehearse_needs_none(main: ModuleType, data_dir: Path) -> None:
+    rig = Rig(main, data_dir)                             # no OPENROUTER_API_KEY: the slot is optional
+    with pytest.raises(RuntimeError, match="needs an OpenRouter key.*rehearse"):
+        rig.setup()
+    assert rig.arm.targets == []
 
 
 def test_warns_when_the_picture_does_not_follow_the_arm(main: ModuleType, data_dir: Path, standin: StandIn,
