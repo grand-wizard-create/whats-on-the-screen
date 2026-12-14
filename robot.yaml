@@ -1,0 +1,11 @@
+rate_hz: 30
+robot:
+  type: hf_so101_follower
+  isolate: true
+  kwargs: {use_default_calibration: true}
+devices:
+  - name: wrist
+    type: camera
+    required: true
+    description: the camera on the arm's wrist, looking where the gripper points
+    kwargs: {resolution: [1280, 720]}

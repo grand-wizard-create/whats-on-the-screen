@@ -1,0 +1,38 @@
+[project]
+name = "whats-on-the-screen"
+version = "0.1.0"
+description = "Point your SO-101 at a screen or a printed page and type a yes/no question: it looks through its wrist camera and answers with a nod or a shake. Answers from the picture only, no web search. Preview: tested only with a stand-in model and the simulated arm, not yet run on a real arm."
+requires-python = ">=3.12"
+dependencies = ["monorobot"]
+
+[tool.monorobot]
+author = "grand-wizard-create"
+description = "Point your SO-101 at a screen or a printed page and type a yes/no question: it looks through its wrist camera and answers with a nod or a shake. Answers from the picture only, no web search. Preview: tested only with a stand-in model and the simulated arm, not yet run on a real arm."
+license = "Apache-2.0"
+network = true
+robots = ["hf_so101_follower"]
+inputs = ["text"]
+whats_new = "First version."
+
+[[tool.monorobot.api_keys]]
+name = "model"
+providers = ["openrouter"]
+description = "Reads the wrist camera's picture and answers your yes/no question."
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["."]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["slow: runs the app under the SDK's own run() on the simulated follower"]
